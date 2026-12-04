@@ -133,6 +133,9 @@ nav small { display: flex; align-items: center; gap: 6px; font-size: 11px; color
 
 .side-action {
   padding: 0 12px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
 }
 
 .action-link {
@@ -446,16 +449,19 @@ body.has-page-viewer .next {
 
   .side-action {
     padding: 0 max(14px, env(safe-area-inset-left, 0px)) 10px;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
   }
   .action-link {
-    flex-direction: row;
-    align-items: center;
-    justify-content: space-between;
-    gap: 8px;
-    padding: 8px 12px;
+    flex-direction: column;
+    align-items: flex-start;
+    justify-content: center;
+    gap: 3px;
+    padding: 8px 10px;
   }
   .action-link small { display: none; }
-  .action-link strong { font-size: 12.5px; }
+  .action-link strong { font-size: 12px; }
   
   nav { 
     flex-direction: row; 
@@ -591,6 +597,11 @@ body.has-page-viewer .next {
         <span class="action-badge">FOTOS &amp; VÍDEOS</span>
         <strong>Registros da Intervenção</strong>
         <small>Abordagens em Palmas - TO</small>
+      </a>
+      <a href="resultados.html" class="action-link">
+        <span class="action-badge">RELATÓRIO</span>
+        <strong>Resultados da Pesquisa</strong>
+        <small>Entregadores • APIEX IV</small>
       </a>
     </div>
     <div class="sidefoot">Projeto de Extensão • APIEX IV • 8º A de Direito. Orientação: Prof. Geraldo Alves Lima.</div>

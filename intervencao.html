@@ -82,6 +82,9 @@ aside {
 
 .side-action {
   padding: 0 12px 6px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
 }
 
 .action-link {
@@ -90,11 +93,19 @@ aside {
   gap: 3px;
   padding: 11px 12px;
   border-radius: 10px;
-  background: var(--side-2);
-  border: 1px solid rgba(245, 197, 24, 0.45);
+  background: rgba(245, 197, 24, 0.12);
+  border: 1px solid rgba(245, 197, 24, 0.35);
   border-left: 4px solid var(--yellow);
   color: var(--side-ink);
   text-decoration: none;
+  transition: background .15s ease;
+}
+.action-link:hover {
+  background: rgba(245, 197, 24, 0.2);
+}
+.action-link[aria-current="page"] {
+  background: var(--side-2);
+  border-color: rgba(245, 197, 24, 0.45);
 }
 .action-link:focus-visible {
   outline: 3px solid var(--yellow);
@@ -592,15 +603,19 @@ main {
 
   .side-action {
     padding: 0 max(14px, env(safe-area-inset-left, 0px)) 8px;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
   }
   .action-link {
-    flex-direction: row;
-    align-items: center;
-    justify-content: space-between;
-    padding: 7px 12px;
+    flex-direction: column;
+    align-items: flex-start;
+    justify-content: center;
+    gap: 3px;
+    padding: 7px 10px;
   }
   .action-link small { display: none; }
-  .action-link strong { font-size: 12.5px; }
+  .action-link strong { font-size: 12px; }
 
   nav {
     flex-direction: row;
@@ -715,6 +730,11 @@ main {
         <span class="action-badge">FOTOS &amp; VÍDEOS</span>
         <strong>Registros da Intervenção</strong>
         <small>Abordagens em Palmas - TO</small>
+      </a>
+      <a href="resultados.html" class="action-link">
+        <span class="action-badge">RELATÓRIO</span>
+        <strong>Resultados da Pesquisa</strong>
+        <small>Entregadores • APIEX IV</small>
       </a>
     </div>
 
