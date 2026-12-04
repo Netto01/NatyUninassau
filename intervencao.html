@@ -397,6 +397,87 @@ main {
   color: var(--muted);
 }
 
+/* ---------- terms (collapsible) ---------- */
+.terms-box {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  box-shadow: 0 2px 10px rgba(10,30,70,.05);
+  overflow: hidden;
+}
+.terms-summary {
+  list-style: none;
+  cursor: pointer;
+  padding: 16px 20px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  user-select: none;
+  transition: background .15s ease;
+}
+.terms-summary::-webkit-details-marker { display: none; }
+.terms-summary:hover { background: rgba(30, 70, 120, .05); }
+.terms-summary:focus-visible { outline: 3px solid var(--yellow); outline-offset: -3px; }
+.terms-summary-text strong {
+  display: block;
+  font-size: 15px;
+  color: var(--title);
+}
+.terms-summary-text span {
+  display: block;
+  font-size: 12.5px;
+  color: var(--muted);
+  margin-top: 2px;
+}
+.terms-toggle {
+  flex-shrink: 0;
+  font-size: 12.5px;
+  font-weight: 600;
+  padding: 6px 12px;
+  border-radius: 8px;
+  background: var(--bg);
+  color: var(--title);
+  border: 1px solid var(--line);
+}
+.terms-box[open] .terms-toggle::after { content: 'Ocultar ▲'; }
+.terms-box:not([open]) .terms-toggle::after { content: 'Ver termos ▼'; }
+
+.terms-grid {
+  padding: 4px 20px 20px;
+  border-top: 1px solid var(--line);
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 190px), 1fr));
+  gap: 14px;
+  margin-top: 0;
+  padding-top: 18px;
+}
+.term-card {
+  margin: 0;
+  background: var(--bg);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  overflow: hidden;
+}
+.term-card .photo-btn img {
+  aspect-ratio: 3 / 4;
+  object-position: top center;
+}
+.term-card figcaption {
+  padding: 9px 11px 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.term-card figcaption strong {
+  font-size: 13px;
+  color: var(--title);
+}
+.term-card figcaption span {
+  font-size: 11px;
+  color: var(--muted);
+}
+
 .note {
   max-width: 1080px;
   width: 100%;
@@ -568,6 +649,15 @@ main {
     grid-template-columns: 1fr;
     gap: 14px;
   }
+  .terms-summary {
+    padding: 14px 16px;
+    flex-wrap: wrap;
+  }
+  .terms-grid {
+    padding: 14px 14px 16px;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+  }
   .lightbox {
     padding: 12px;
   }
@@ -704,6 +794,23 @@ main {
           </article>
         </div>
       </section>
+
+      <section aria-labelledby="termos-titulo">
+        <div class="section-head">
+          <h3 id="termos-titulo">Termos de Utilização de Imagem</h3>
+          <span>14 autorizações assinadas</span>
+        </div>
+        <details class="terms-box">
+          <summary class="terms-summary">
+            <div class="terms-summary-text">
+              <strong>Termos de Autorização de Uso de Imagem</strong>
+              <span>Clique para visualizar os 14 termos assinados pelos participantes da intervenção</span>
+            </div>
+            <span class="terms-toggle" aria-hidden="true"></span>
+          </summary>
+          <div class="terms-grid" id="terms-grid"></div>
+        </details>
+      </section>
     </div>
 
     <p class="note">Material informativo de extensão universitária, elaborado por discentes do curso de Direito (APIEX IV). Não substitui a orientação de um advogado ou defensor para o seu caso.</p>
@@ -824,6 +931,15 @@ const PHOTOS = [
   }
 ];
 
+const TERMS = Array.from({ length: 14 }, (_, i) => {
+  const num = String(i + 1).padStart(2, '0');
+  return {
+    src: `intervencao/termos/termo-${num}.jpg`,
+    title: `Termo ${num}`,
+    sub: 'Autorização de uso de imagem • APIEX IV'
+  };
+});
+
 const $ = id => document.getElementById(id);
 
 $('nav').innerHTML = BOOKS.map(b => `
@@ -834,7 +950,7 @@ $('nav').innerHTML = BOOKS.map(b => `
 
 $('gallery').innerHTML = PHOTOS.map((p, idx) => `
   <figure class="photo-card">
-    <button type="button" class="photo-btn" data-idx="${idx}" aria-label="Ampliar foto: ${p.title}">
+    <button type="button" class="photo-btn" data-list="photos" data-idx="${idx}" aria-label="Ampliar foto: ${p.title}">
       <img src="${p.src}" alt="${p.title} — ${p.sub}" loading="lazy">
       <span class="zoom-pill">Ampliar</span>
     </button>
@@ -844,11 +960,25 @@ $('gallery').innerHTML = PHOTOS.map((p, idx) => `
     </figcaption>
   </figure>`).join('');
 
+$('terms-grid').innerHTML = TERMS.map((t, idx) => `
+  <figure class="term-card">
+    <button type="button" class="photo-btn" data-list="terms" data-idx="${idx}" aria-label="Ampliar ${t.title}">
+      <img src="${t.src}" alt="${t.title} — ${t.sub}" loading="lazy">
+      <span class="zoom-pill">Ampliar</span>
+    </button>
+    <figcaption>
+      <strong>${t.title}</strong>
+      <span>${t.sub}</span>
+    </figcaption>
+  </figure>`).join('');
+
+let currentList = PHOTOS;
 let currentIdx = 0;
 
-function openLightbox(idx) {
-  currentIdx = (idx + PHOTOS.length) % PHOTOS.length;
-  const p = PHOTOS[currentIdx];
+function openLightbox(idx, list = currentList) {
+  currentList = list;
+  currentIdx = (idx + currentList.length) % currentList.length;
+  const p = currentList[currentIdx];
   $('lb-img').src = p.src;
   $('lb-img').alt = `${p.title} — ${p.sub}`;
   $('lb-title').textContent = p.title;
@@ -860,10 +990,11 @@ function closeLightbox() {
   $('lightbox').classList.remove('open');
 }
 
-$('gallery').addEventListener('click', e => {
+document.addEventListener('click', e => {
   const btn = e.target.closest('.photo-btn');
   if (!btn) return;
-  openLightbox(Number(btn.dataset.idx));
+  const list = btn.dataset.list === 'terms' ? TERMS : PHOTOS;
+  openLightbox(Number(btn.dataset.idx), list);
 });
 
 $('lb-prev').addEventListener('click', () => openLightbox(currentIdx - 1));
